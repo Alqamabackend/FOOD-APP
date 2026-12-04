@@ -1,6 +1,7 @@
 // CREATE FOOD
 const foodModel = require ("../models/foodModel")
 const orderModel = require ("../models/orderModel")
+const userModel = require("../models/userModel");
 const createFoodController = async(req , res) => {
     try {
         const {
@@ -136,7 +137,31 @@ const placeOrderController = async (req, res) => {
     });
 
     await newOrder.save();
+        const user = await userModel.findById(req.user.id);
 
+    if (!user) {
+        console.log("User not found");
+    } 
+    // Trigger n8n workflow
+        try {
+            await fetch("http://localhost:5678/webhook/food-order", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    event: "ORDER_PLACED",
+                    orderId: newOrder._id,
+                    buyer: req.user.id,
+                    payment: total,
+                    foods: cart,
+                    email: user?.email,
+                    userName: user?.userName
+                })
+            });
+        } catch (error) {
+            console.log("n8n notification failed:", error.message);
+        }
     res.status(201).send({
       success: true,
       message: "Order placed successfully",
