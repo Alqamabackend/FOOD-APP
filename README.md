@@ -22,6 +22,7 @@ It provides a RESTful API to handle authentication, food items, cart, and orders
 
 - **Node.js**
 - **Express.js**
+- n8n for automation
 - **MongoDB** + **Mongoose**
 - **Postman** for testing
 - **dotenv**, **bcrypt**, **jsonwebtoken**
